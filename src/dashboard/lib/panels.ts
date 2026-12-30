@@ -16,6 +16,7 @@ export const PANELS: TabDef[][] = [
     { label: 'Channel', dim: 'channel', filter: 'channel' },
     { label: 'Referrer', dim: 'source', filter: 'source' },
     { label: 'Campaign', dim: 'campaign', filter: 'utm_campaign' },
+    { label: 'Medium', dim: 'utm_medium', filter: 'utm_medium' },
     { label: 'Keyword', dim: 'keyword', filter: 'utm_term' },
   ],
   [
