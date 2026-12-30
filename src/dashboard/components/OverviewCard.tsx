@@ -75,7 +75,7 @@ export function OverviewCard({
         {kpis.map((k) => (
           <button
             key={k.key}
-            className={`group/kpi px-4 py-4 text-left sm:px-5 sm:py-5 transition-colors ${k.metric ? 'hover:bg-zinc-50/80 active:bg-zinc-100/80' : 'cursor-default'}`}
+            className={`group/kpi flex flex-col py-3 pl-4 pr-2 text-left sm:px-5 sm:py-5 transition-colors ${k.metric ? 'hover:bg-zinc-50/80 active:bg-zinc-100/80' : 'cursor-default'}`}
             onClick={() => k.metric && setHidden((h) => ({ ...h, [k.metric!]: !h[k.metric!] }))}
             title={k.metric ? (hidden[k.metric] ? 'Show on chart' : 'Hide from chart') : undefined}
             aria-pressed={k.metric ? !hidden[k.metric] : undefined}
@@ -91,21 +91,26 @@ export function OverviewCard({
               )}
               {k.label}
             </div>
-            <div className={`mt-1.5 text-2xl font-semibold sm:mt-2 sm:text-[1.75rem] leading-none tracking-tight tabular-nums transition-colors duration-200 ${k.metric && hidden[k.metric] ? 'text-zinc-400' : 'text-zinc-900'}`}>
+            {/* On phones the change sits beside the value, so the chart starts on the first screen. */}
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 sm:mt-2 sm:block">
+            <div className={`text-xl font-semibold sm:text-[1.75rem] leading-none tracking-tight tabular-nums transition-colors duration-200 ${k.metric && hidden[k.metric] ? 'text-zinc-400' : 'text-zinc-900'}`}>
               <CountUp value={c![k.key]} fmt={k.fmt} />
             </div>
-            <div className="mt-2">
+            <div className="sm:mt-2">
               <Change cur={c![k.key]} prev={p![k.key]} invert={k.invert} />
+            </div>
             </div>
           </button>
         ))}
         {data && (
-          <button className="col-span-2 px-4 py-4 text-left transition-colors hover:bg-zinc-50/80 sm:px-5 sm:py-5 lg:col-span-1" onClick={onLive} title="Open the live map (M)">
+          <button className="col-span-2 flex flex-col px-4 py-3 text-left transition-colors hover:bg-zinc-50/80 sm:px-5 sm:py-5 lg:col-span-1" onClick={onLive} title="Open the live map (M)">
             <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
               Online <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
             </div>
-            <div className="mt-1.5 text-2xl font-semibold leading-none sm:mt-2 sm:text-[1.75rem] tracking-tight tabular-nums text-zinc-900">{data.online}</div>
-            <div className="mt-2 text-xs font-medium text-indigo-600">View map →</div>
+            <div className="mt-1.5 flex items-baseline justify-between sm:mt-2 sm:block">
+              <div className="text-xl font-semibold leading-none sm:text-[1.75rem] tracking-tight tabular-nums text-zinc-900">{data.online}</div>
+              <div className="text-xs font-medium text-indigo-600 sm:mt-2">View map →</div>
+            </div>
           </button>
         )}
         {!data && Array.from({ length: 7 }, (_, i) => <KpiSkeleton key={i} className={i === 6 ? 'col-span-2 lg:col-span-1' : ''} />)}
@@ -130,7 +135,7 @@ export function OverviewCard({
         </button>
       </div>
 
-      <div className={`h-[23.75rem] px-2 pb-4 pt-2 transition-opacity duration-150 sm:px-5 ${stale ? 'opacity-50' : ''}`}>
+      <div className={`h-72 px-2 sm:h-[21rem] pb-4 pt-2 transition-opacity duration-150 sm:px-5 ${stale ? 'opacity-50' : ''}`}>
         {!data && <ChartSkeleton />}
         {data && (
           <Suspense fallback={<ChartSkeleton />}>

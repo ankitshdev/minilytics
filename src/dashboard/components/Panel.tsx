@@ -108,7 +108,7 @@ function Bars({ rows, dim, tab, sort, limit, onPick }: { rows: BreakdownRow[]; d
         return (
           <div
             key={`${r.label}-${i}`}
-            className={`group relative flex h-10 items-center rounded-xl transition-colors hover:bg-zinc-100/60 ${tab.filter ? 'cursor-pointer' : ''}`}
+            className={`group relative flex h-9 items-center rounded-xl transition-colors hover:bg-zinc-100/60 ${tab.filter ? 'cursor-pointer' : ''}`}
             onClick={() => onPick?.(r)}
           >
             {/* The bar grows from the left as the app opens, one row after the other. */}
@@ -166,9 +166,9 @@ export function Panel({ tabs }: { tabs: TabDef[] }) {
   const filtered = (data ?? []).filter((r) => !search || (r.label ?? '').toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="card flex min-w-0 flex-col p-4 shadow-none sm:p-5 lg:min-h-[37.5rem]">
-      <div className="flex items-center justify-between gap-2 pb-4">
-        <div className="tabs min-w-0 overflow-x-auto">
+    <div className="card flex min-w-0 flex-col p-4 shadow-none sm:p-5 lg:min-h-[34rem]">
+      <div className="flex items-center justify-between gap-2 pb-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-1 max-sm:pb-1">
+        <div className="tabs min-w-0 overflow-x-auto max-sm:[&>.tab]:grow">
           {tabs.map((t) => (
             <button key={t.dim} className={`tab whitespace-nowrap ${t.dim === active ? 'tab-active' : ''}`} onClick={() => setActive(t.dim)}>
               {t.label}
@@ -176,7 +176,7 @@ export function Panel({ tabs }: { tabs: TabDef[] }) {
           ))}
         </div>
         <button
-          className="flex shrink-0 items-center gap-1.5 px-2 text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition-colors"
+          className="flex shrink-0 items-center gap-1.5 self-end px-2 text-xs font-semibold max-sm:min-h-9 sm:self-auto text-zinc-600 hover:text-zinc-900 transition-colors"
           onClick={() => setSort((s) => (s === 'visitors' ? 'revenue' : 'visitors'))}
           title="Sort by visitors or revenue"
         >
@@ -191,7 +191,7 @@ export function Panel({ tabs }: { tabs: TabDef[] }) {
         {data && <Bars rows={data} dim={shown.current.dim} tab={shown.current} sort={sort} limit={10} onPick={pick} />}
       </div>
       {data && data.length > 10 && (
-        <button className="mx-auto mt-4 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-800 transition-colors" onClick={() => setDetails(true)}>
+        <button className="mx-auto mt-4 flex items-center gap-1.5 max-sm:min-h-10 max-sm:px-4 text-[0.6875rem] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-800 transition-colors" onClick={() => setDetails(true)}>
           Show all ({data.length}) →
         </button>
       )}

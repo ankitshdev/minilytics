@@ -152,7 +152,7 @@ function DashboardView({ site, sites, base, shared = false }: { site: Site; site
         <div ref={sentinel} className="h-px" aria-hidden />
         <div
           className={`sticky top-0 z-40 -mx-3 border-b bg-paper/90 px-3 backdrop-blur transition-[padding,border-color] duration-200 motion-reduce:transition-none sm:-mx-6 sm:px-6 ${
-            stuck ? 'border-stone-200 py-2' : 'border-transparent pb-0 pt-6 lg:pt-10'
+            stuck ? 'border-stone-200 py-2' : 'border-transparent pb-0 pt-3 sm:pt-6 lg:pt-10'
           }`}
         >
           <Toolbar
@@ -185,7 +185,7 @@ function DashboardView({ site, sites, base, shared = false }: { site: Site; site
           )}
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <OverviewCard
             data={overview}
             stale={stale}
@@ -196,13 +196,13 @@ function DashboardView({ site, sites, base, shared = false }: { site: Site; site
           />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-2">
           {PANELS.map((tabs) => (
             <Panel key={tabs[0].dim} tabs={tabs} />
           ))}
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <GoalsPanel totalVisitors={overview?.current.visitors ?? 0} />
         </div>
 

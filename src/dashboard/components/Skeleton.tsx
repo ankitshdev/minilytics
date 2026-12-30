@@ -10,10 +10,10 @@ export function Skel({ className = '', style }: { className?: string; style?: CS
 /** The KPI tiles: label, value, change. */
 export function KpiSkeleton({ className = '' }: { className?: string }) {
   return (
-    <div className={`px-4 py-4 sm:px-5 sm:py-5 ${className}`}>
+    <div className={`px-4 py-3 sm:px-5 sm:py-5 ${className}`}>
       <Skel className="h-3 w-16" />
-      <Skel className="mt-3 h-6 w-24 sm:h-7" />
-      <Skel className="mt-3 h-3 w-10" />
+      <Skel className="mt-2 h-5 w-24 sm:mt-3 sm:h-7" />
+      <Skel className="mt-3 h-3 w-10 max-sm:hidden" />
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function RowsSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <div className="space-y-1.5" role="status" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-10 items-center gap-3 rounded-xl px-3">
+        <div key={i} className="flex h-9 items-center gap-3 rounded-xl px-3">
           <Skel className="h-4 w-4 shrink-0 rounded" />
           <Skel className="h-3" style={{ width: `${Math.max(22, 62 - i * 8)}%` }} />
           <Skel className="ml-auto h-3 w-10" />
@@ -90,7 +90,7 @@ export function DashboardSkeleton() {
             <KpiSkeleton key={i} className={i === 6 ? 'col-span-2 lg:col-span-1' : ''} />
           ))}
         </div>
-        <div className="h-[23.75rem] pt-8">
+        <div className="h-72 pt-8 sm:h-[21rem]">
           <ChartSkeleton />
         </div>
       </div>

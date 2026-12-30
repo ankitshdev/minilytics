@@ -19,7 +19,7 @@ export function GoalsPanel({ totalVisitors }: { totalVisitors: number }) {
   const tabs: Tab[] = shared ? ['goal', 'funnel'] : ['goal', 'funnel', 'user', 'journey'];
   const tab = tabs.includes(saved) ? saved : 'goal';
   return (
-    <div className="card p-5 shadow-none">
+    <div className="card p-4 shadow-none sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
         <div className="tabs">
           {tabs.map((t) => (
@@ -53,26 +53,29 @@ function Goals({ totalVisitors }: { totalVisitors: number }) {
       </div>
     );
   return (
-    // Five columns don't fit a phone: the table scrolls inside the card instead of widening the page.
+    // Five columns don't fit a phone: it shows visitors (with the conversion under them) and revenue.
     <div className="overflow-x-auto">
-    <table className="w-full min-w-[480px] text-sm">
+    <table className="w-full text-sm sm:min-w-[480px]">
       <thead>
         <tr className="text-left text-stone-500">
-          <th className="px-3 pb-2 font-medium">Goal</th>
+          <th className="px-3 pb-2 font-medium max-sm:pl-0">Goal</th>
           <th className="pb-2 text-right font-medium">Visitors</th>
-          <th className="pb-2 text-right font-medium">Completions</th>
-          <th className="pb-2 text-right font-medium">Conversion</th>
-          <th className="px-3 pb-2 text-right font-medium">Revenue</th>
+          <th className="pb-2 text-right font-medium max-sm:hidden">Completions</th>
+          <th className="pb-2 text-right font-medium max-sm:hidden">Conversion</th>
+          <th className="px-3 pb-2 text-right font-medium max-sm:pr-0">Revenue</th>
         </tr>
       </thead>
       <tbody>
         {data.map((g) => (
           <tr key={g.label} className="cursor-pointer border-t border-stone-100 hover:bg-stone-50" onClick={() => addFilter('goal', g.label ?? '')} title="Filter by visitors who completed this goal">
-            <td className="px-3 py-2.5 font-medium"><span className="flex items-center gap-2"><Glyph name="target" size={15} className="text-zinc-400" />{g.label}</span></td>
-            <td className="py-2.5 text-right">{fmtNumber(g.visitors)}</td>
-            <td className="py-2.5 text-right">{fmtNumber(g.pageviews ?? 0)}</td>
-            <td className="py-2.5 text-right">{totalVisitors ? fmtPct(g.visitors / totalVisitors, 1) : '—'}</td>
-            <td className="px-3 py-2.5 text-right">{money(g.revenue)}</td>
+            <td className="px-3 py-2.5 font-medium [overflow-wrap:anywhere] max-sm:pl-0"><span className="flex items-center gap-2"><Glyph name="target" size={15} className="shrink-0 text-zinc-400" />{g.label}</span></td>
+            <td className="py-2.5 text-right">
+              {fmtNumber(g.visitors)}
+              {totalVisitors > 0 && <div className="text-xs text-stone-500 sm:hidden">{fmtPct(g.visitors / totalVisitors, 1)}</div>}
+            </td>
+            <td className="py-2.5 text-right max-sm:hidden">{fmtNumber(g.pageviews ?? 0)}</td>
+            <td className="py-2.5 text-right max-sm:hidden">{totalVisitors ? fmtPct(g.visitors / totalVisitors, 1) : '—'}</td>
+            <td className="px-3 py-2.5 text-right max-sm:pr-0">{money(g.revenue)}</td>
           </tr>
         ))}
       </tbody>
@@ -221,7 +224,7 @@ function FunnelForm({ onDone, canCancel }: { onDone: (id?: string) => void; canC
   );
 }
 
-function VisitorCell({ id, name, email, country, city, device, os, browser, badge }: Record<string, any>) {
+function VisitorCell({ id, name, email, country, city, device, os, browser, badge, phoneLine }: Record<string, any>) {
   return (
     <div className="flex items-center gap-3">
       <Avatar id={id} size={44} />
@@ -230,21 +233,23 @@ function VisitorCell({ id, name, email, country, city, device, os, browser, badg
           <span className="truncate font-medium">{displayName(id, name, email)}</span>
           {badge}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-stone-500">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 max-sm:gap-x-1.5 text-sm text-stone-500">
           <span className="flex items-center gap-1">
             <Flag cc={country} size={15} /> {city ? `${city}, ` : ''}
             {countryName(country)}
           </span>
           <span className="flex items-center gap-1">
-            <DeviceIcon name={device} size={15} /> {device}
+            <DeviceIcon name={device} size={15} /> <span className="max-sm:hidden">{device}</span>
           </span>
           <span className="flex items-center gap-1">
-            <OSIcon name={os} size={15} /> {os}
+            <OSIcon name={os} size={15} /> <span className="max-sm:hidden">{os}</span>
           </span>
           <span className="flex items-center gap-1">
-            <BrowserIcon name={browser} size={15} /> {browser}
+            <BrowserIcon name={browser} size={15} /> <span className="max-sm:hidden">{browser}</span>
           </span>
         </div>
+        {/* The columns a phone has no room for. */}
+        <div className="mt-0.5 text-xs text-stone-500 sm:hidden">{phoneLine}</div>
       </div>
     </div>
   );
@@ -261,7 +266,7 @@ function matches(r: Record<string, any>, search: string) {
 function ShowAll({ total, shown, onClick }: { total: number; shown: number; onClick: () => void }) {
   if (total <= shown) return null;
   return (
-    <button className="mx-auto mt-3 block text-xs font-semibold uppercase tracking-wider text-stone-500 hover:text-ink" onClick={onClick}>
+    <button className="mx-auto mt-3 block text-xs max-sm:min-h-10 max-sm:px-4 font-semibold uppercase tracking-wider text-stone-500 hover:text-ink" onClick={onClick}>
       Show all {total}
     </button>
   );
@@ -322,14 +327,14 @@ function Journey({ search }: { search: string }) {
           )}
         </div>
       )}
-      <table className="w-full min-w-[760px] text-[0.9375rem]">
+      <table className="w-full sm:min-w-[760px] text-[0.9375rem]">
         <thead>
           <tr className="text-left text-sm text-stone-500">
-            <th className="px-3 pb-3 font-medium">Visitor</th>
-            <th className="pb-3 font-medium">Source</th>
-            <th className="pb-3 font-medium">Spent</th>
-            <th className="pb-3 font-medium">Time to complete</th>
-            <th className="pb-3 font-medium">Completed at</th>
+            <th className="px-3 pb-3 font-medium max-sm:pl-0">Visitor</th>
+            <th className="pb-3 font-medium max-sm:hidden">Source</th>
+            <th className="pb-3 font-medium max-sm:text-right">Spent</th>
+            <th className="pb-3 font-medium max-sm:hidden">Time to complete</th>
+            <th className="pb-3 font-medium max-sm:hidden">Completed at</th>
           </tr>
         </thead>
         <tbody>
@@ -342,24 +347,25 @@ function Journey({ search }: { search: string }) {
                 className={`border-t border-stone-100 ${r.visitor_id ? 'cursor-pointer hover:bg-stone-50' : ''}`}
                 onClick={() => r.visitor_id && openVisitor(r.visitor_id)}
               >
-                <td className="px-3 py-4">
+                <td className="px-3 py-4 max-sm:w-full max-sm:max-w-0 max-sm:pl-0">
                   <VisitorCell
                     id={r.visitor_id ?? r.id}
                     name={r.name ?? r.pay_name}
                     email={r.email ?? r.pay_email}
                     country={r.country}
                     city={null}
+                    phoneLine={`${r.session_id ? r.source : 'Not attributed'} · ${fmtDateTime(r.ts, site.timezone)}`}
                     device={r.device}
                     os={r.os}
                     browser={r.browser}
                     badge={
-                      <span className="rounded-full bg-revenueSoft/60 px-2 py-0.5 text-[0.6875rem] font-medium text-revenue">
+                      <span className="rounded-full bg-revenueSoft/60 px-2 py-0.5 text-[0.6875rem] font-medium text-revenue max-sm:hidden">
                         {r.renewal ? 'Returning' : 'Customer'}
                       </span>
                     }
                   />
                 </td>
-                <td className="py-4">
+                <td className="py-4 max-sm:hidden">
                   {r.session_id ? (
                     <div className="flex items-center gap-2">
                       <SourceIcon source={r.source} domain={r.referrer_domain} />
@@ -379,7 +385,7 @@ function Journey({ search }: { search: string }) {
                     </span>
                   )}
                 </td>
-                <td className="py-4 font-medium">
+                <td className="py-4 font-medium max-sm:whitespace-nowrap max-sm:text-right">
                   {money(r.amount)}
                   {fmtPaidIn(r) && (
                     <div className="text-xs font-normal text-stone-500" title={`Paid in ${r.original_currency}, converted at that day's exchange rate`}>
@@ -387,11 +393,11 @@ function Journey({ search }: { search: string }) {
                     </div>
                   )}
                 </td>
-                <td className="py-4">
+                <td className="py-4 max-sm:hidden">
                   {r.first_seen ? fmtAgo(r.ts - r.first_seen) : '—'}
                   {r.visits > 0 && <div className="text-xs text-stone-500">{r.visits} visit{r.visits > 1 ? 's' : ''}</div>}
                 </td>
-                <td className="py-4">{fmtDateTime(r.ts, site.timezone)}</td>
+                <td className="py-4 max-sm:hidden">{fmtDateTime(r.ts, site.timezone)}</td>
               </tr>
             ))}
         </tbody>
@@ -409,16 +415,16 @@ function Users({ search }: { search: string }) {
   if (!data.length) return <div className="p-8 text-center text-sm text-stone-500">No visitors in this period.</div>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-[0.9375rem]">
+      <table className="w-full sm:min-w-[760px] text-[0.9375rem]">
         <thead>
           <tr className="text-left text-sm text-stone-500">
-            <th className="px-3 pb-3 font-medium">Visitor</th>
-            <th className="pb-3 font-medium">Source</th>
-            <th className="pb-3 text-right font-medium">Visits</th>
-            <th className="pb-3 text-right font-medium">Pages</th>
-            <th className="pb-3 text-right font-medium">Time</th>
-            <th className="pb-3 text-right font-medium">Spent</th>
-            <th className="px-3 pb-3 text-right font-medium">Last seen</th>
+            <th className="px-3 pb-3 font-medium max-sm:pl-0">Visitor</th>
+            <th className="pb-3 font-medium max-sm:hidden">Source</th>
+            <th className="pb-3 text-right font-medium max-sm:hidden">Visits</th>
+            <th className="pb-3 text-right font-medium max-sm:hidden">Pages</th>
+            <th className="pb-3 text-right font-medium max-sm:whitespace-nowrap">Time<span className="sm:hidden"> spent</span></th>
+            <th className="pb-3 text-right font-medium max-sm:hidden">Spent</th>
+            <th className="px-3 pb-3 text-right font-medium max-sm:hidden">Last seen</th>
           </tr>
         </thead>
         <tbody>
@@ -427,29 +433,33 @@ function Users({ search }: { search: string }) {
             .slice(0, all || search ? undefined : 10)
             .map((r) => (
               <tr key={r.visitor_id} className="cursor-pointer border-t border-stone-100 hover:bg-stone-50" onClick={() => openVisitor(r.visitor_id)}>
-                <td className="px-3 py-3">
+                <td className="px-3 py-3 max-sm:w-full max-sm:max-w-0 max-sm:pl-0">
                   <VisitorCell
                     id={r.visitor_id}
                     name={r.name}
                     email={r.email}
                     country={r.country}
                     city={r.city}
+                    phoneLine={`${r.source} · ${r.pageviews} page${r.pageviews === 1 ? '' : 's'} · ${fmtAgo(Date.now() - r.last_seen)} ago`}
                     device={r.device}
                     os={r.os}
                     browser={r.browser}
-                    badge={r.spent > 0 ? <span className="rounded-full bg-revenueSoft/60 px-2 py-0.5 text-[0.6875rem] font-medium text-revenue">Customer</span> : null}
+                    badge={r.spent > 0 ? <span className="rounded-full bg-revenueSoft/60 px-2 py-0.5 text-[0.6875rem] font-medium text-revenue max-sm:hidden">Customer</span> : null}
                   />
                 </td>
-                <td className="py-3">
+                <td className="py-3 max-sm:hidden">
                   <div className="flex items-center gap-2">
                     <SourceIcon source={r.source} domain={r.referrer_domain} /> {r.source}
                   </div>
                 </td>
-                <td className="py-3 text-right">{r.sessions}</td>
-                <td className="py-3 text-right">{r.pageviews}</td>
-                <td className="py-3 text-right">{fmtDuration(r.duration)}</td>
-                <td className="py-3 text-right">{r.spent ? money(r.spent) : '—'}</td>
-                <td className="px-3 py-3 text-right text-stone-500">{fmtAgo(Date.now() - r.last_seen)} ago</td>
+                <td className="py-3 text-right max-sm:hidden">{r.sessions}</td>
+                <td className="py-3 text-right max-sm:hidden">{r.pageviews}</td>
+                <td className="py-3 text-right max-sm:whitespace-nowrap max-sm:pl-3">
+                  {fmtDuration(r.duration)}
+                  {r.spent > 0 && <div className="text-xs font-medium text-revenue sm:hidden">{money(r.spent)}</div>}
+                </td>
+                <td className="py-3 text-right max-sm:hidden">{r.spent ? money(r.spent) : '—'}</td>
+                <td className="px-3 py-3 text-right text-stone-500 max-sm:hidden">{fmtAgo(Date.now() - r.last_seen)} ago</td>
               </tr>
             ))}
         </tbody>

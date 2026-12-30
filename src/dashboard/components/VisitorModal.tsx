@@ -88,7 +88,7 @@ export function VisitorModal({ visitorId, onClose }: { visitorId: string | null;
                   </div>
                   <ol className="mt-2 space-y-1 text-sm">
                     {evs.map((e, i) => (
-                      <li key={i} className="flex items-start gap-2">
+                      <li key={i} className="flex items-start gap-2 [overflow-wrap:anywhere]">
                         <span className="w-14 shrink-0 text-xs leading-5 text-stone-400">
                           {new Intl.DateTimeFormat('en', { timeZone: site.timezone, hour: 'numeric', minute: '2-digit' }).format(e.ts)}
                         </span>
@@ -103,7 +103,7 @@ export function VisitorModal({ visitorId, onClose }: { visitorId: string | null;
                       </li>
                     ))}
                     {pays.map((x) => (
-                      <li key={x.id} className="flex items-start gap-2">
+                      <li key={x.id} className="flex items-start gap-2 [overflow-wrap:anywhere]">
                         <span className="w-14 shrink-0 text-xs leading-5 text-stone-400">
                           {new Intl.DateTimeFormat('en', { timeZone: site.timezone, hour: 'numeric', minute: '2-digit' }).format(x.ts)}
                         </span>

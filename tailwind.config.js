@@ -5,6 +5,8 @@ const scale = (hue, shades) => Object.fromEntries(shades.map((n) => [n, v(`${hue
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
+  // Phones keep :hover on after a tap, which left the row details card open over the list.
+  future: { hoverOnlyWhenSupported: true },
   content: ['./src/dashboard/**/*.{ts,tsx,html}'],
   theme: {
     extend: {

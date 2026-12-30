@@ -105,6 +105,18 @@ function markerElement(v: LiveVisitor, onClick: () => void): HTMLElement {
 export default function LiveView({ onClose }: { onClose: () => void }) {
   const { site, base, money, openVisitor } = useDash();
   const rootRef = useRef<HTMLDivElement>(null);
+  // iPhones have no fullscreen for pages, so on phones "full" also hides the panels and leaves the map.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const toggleFull = () => {
+    setFull(!full);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (!full) rootRef.current?.requestFullscreen?.().catch(() => {});
+  };
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, maplibregl.Marker>());
@@ -293,11 +305,11 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
       {/* Summary card */}
       <div className={`absolute left-3 top-3 w-[min(360px,calc(100%-24px))] rounded-2xl border p-4 shadow-xl backdrop-blur ${panel}`}>
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-semibold">
-            <Favicon domain={site.domain} size={18} /> {site.name}
-            <span className={`text-xs font-medium uppercase tracking-wider ${muted}`}>· Real-time</span>
+          <div className="flex min-w-0 items-center gap-2 font-semibold">
+            <Favicon domain={site.domain} size={18} /> <span className="truncate">{site.name}</span>
+            <span className={`whitespace-nowrap text-xs font-medium uppercase tracking-wider max-sm:hidden ${muted}`}>· Real-time</span>
           </div>
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             <button
               className={btn}
               title={sound ? 'Sound on' : 'Sound off'}
@@ -316,10 +328,11 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
             </button>
             <button
               className={btn}
-              title="Fullscreen"
-              onClick={() => (document.fullscreenElement ? document.exitFullscreen() : rootRef.current?.requestFullscreen())}
+              title={full ? 'Exit full screen' : 'Full screen'}
+              aria-label={full ? 'Exit full screen' : 'Full screen'}
+              onClick={toggleFull}
             >
-              <Glyph name="maximize" />
+              <Glyph name={full ? 'minimize' : 'maximize'} />
             </button>
             <button className={btn} title="Close (Esc)" aria-label="Close" onClick={onClose}>
               <Glyph name="x" />
@@ -331,7 +344,7 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
           <b>{visitors.length}</b> visitor{visitors.length === 1 ? '' : 's'} on <span className="font-medium">{site.domain}</span>
         </div>
         {visitors.length > 0 && (
-          <div className="mt-3 space-y-1.5 text-xs">
+          <div className={`mt-3 space-y-1.5 text-xs ${full ? 'max-sm:hidden' : ''}`}>
             <Chips label="Referrers" muted={muted} items={summary.referrers.map(([k, n]) => [<SourceIcon key="i" source={k} size={14} />, k, n])} />
             <Chips label="Countries" muted={muted} items={summary.countries.map(([k, n]) => [<Flag key="i" cc={k} size={14} />, countryName(k), n])} />
             <Chips label="Devices" muted={muted} items={summary.devices.map(([k, n]) => [<DeviceIcon key="i" name={k} size={14} />, k, n])} />
@@ -346,7 +359,7 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Live event feed */}
-      <div className={`absolute bottom-3 left-3 max-h-[45vh] w-[min(380px,calc(100%-24px))] overflow-y-auto rounded-2xl border p-2 shadow-xl backdrop-blur ${panel}`}>
+      <div className={`absolute bottom-3 left-3 max-h-[45vh] max-sm:max-h-[32vh] w-[min(380px,calc(100%-24px))] overflow-y-auto rounded-2xl border p-2 shadow-xl backdrop-blur ${full ? 'max-sm:hidden' : ''} ${panel}`}>
         {!data && <p className={`p-3 text-sm ${muted}`}>Connecting…</p>}
         {data && data.feed.length === 0 && <p className={`p-3 text-sm ${muted}`}>No activity in the last 30 minutes.</p>}
         {data?.feed.map((f) => {

@@ -34,14 +34,13 @@
 }
 
 html, body { background: rgb(var(--paper)); color: rgb(var(--ink)); }
-/* A slightly larger root size scales every rem-based text, gap and height: +6% on computers, +12.5% on phones,
-   so the dashboard doesn't read as zoomed out (much of it is set in text-xs). */
-html { font-size: 17px; }
-@media (max-width: 639px) { html { font-size: 18px; } }
+/* The root size scales every rem-based text, gap and height: compact on computers, the browser's usual 16px on phones. */
+html { font-size: 15px; }
+@media (max-width: 639px) { html { font-size: 16px; } }
 body { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum' 1; -webkit-font-smoothing: antialiased; }
 
 @layer components {
-  .card { @apply rounded-[20px] border border-zinc-200/80 bg-surface shadow-card transition-shadow; }
+  .card { @apply rounded-2xl border border-zinc-200/80 bg-surface shadow-card transition-shadow; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-surface px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-300 disabled:opacity-50; }
   .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-paper shadow-sm transition hover:bg-zinc-800 disabled:opacity-50; }
   .input { @apply w-full rounded-lg border border-zinc-200 bg-surface px-3 py-1.5 text-xs outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100; }
@@ -54,6 +53,14 @@ body { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum' 1; -webkit-
 
 /* iOS zooms into any field under 16px when it gets focus: keep fields at 16px on touch screens. */
 @media (pointer: coarse) { input, select, textarea, .input { font-size: 16px; } }
+
+/* Fingers need bigger targets than a mouse: tabs and small buttons grow on touch screens. The tab strip scrolls
+   sideways there, so its scrollbar is hidden. */
+@media (pointer: coarse) {
+  .btn, .btn-dark { min-height: 36px; }
+  .tab { min-height: 36px; padding-inline: 0.5rem; }
+  .tabs { scrollbar-width: none; }
+}
 
 /* Motion is short and only under html.ml-motion: on by default unless the OS asks for reduced motion, switchable on the
    account page. Entrances play while the app opens (html.ml-enter), not on every page or filter after that (lib/motion.ts). */

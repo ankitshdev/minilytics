@@ -51,7 +51,7 @@ export function Dropdown({ button, children, align = 'left', className = '' }: {
   }, [open]);
   return (
     <div className={`relative flex ${className}`} ref={ref}>
-      <div className="flex" onClick={() => setOpen((o) => !o)}>
+      <div className="flex min-w-0 flex-1" onClick={() => setOpen((o) => !o)}>
         {button}
       </div>
       {open && (
@@ -70,7 +70,7 @@ const Chevron = () => (
 );
 
 function itemCls(active: boolean) {
-  return `flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-zinc-100 ${active ? 'font-semibold text-zinc-900 bg-zinc-50' : 'text-zinc-600'}`;
+  return `flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs max-sm:py-2.5 transition-colors hover:bg-zinc-100 ${active ? 'font-semibold text-zinc-900 bg-zinc-50' : 'text-zinc-600'}`;
 }
 
 export function Toolbar({
@@ -132,8 +132,9 @@ export function Toolbar({
       )}
       {sites && <BackButton to="/" label="" className="btn h-9 w-9 justify-center px-0 text-zinc-600" />}
       {sites && <Dropdown
+        className={compact ? '' : 'max-sm:min-w-0 max-sm:flex-1'}
         button={
-          <button className="btn h-9 px-3 text-xs font-semibold text-zinc-900 border-zinc-200">
+          <button className="btn h-9 min-w-0 px-3 text-xs font-semibold text-zinc-900 border-zinc-200 max-sm:w-full">
             <Favicon domain={site.domain} size={18} />
             <span className={`truncate ${compact ? 'max-w-[180px] max-sm:max-w-[96px]' : 'max-w-[180px]'}`}>{site.name}</span>
             <Chevron />
@@ -167,15 +168,16 @@ export function Toolbar({
         )}
       </Dropdown>}
 
-      {/* On phones the date controls get their own full-width row, unless the bar is stuck (then it stays one row). */}
-      <div className={`flex h-9 items-stretch justify-between rounded-lg border border-zinc-200 bg-surface shadow-sm ${compact ? '' : 'max-sm:order-last max-sm:flex-1'}`}>
+      {/* On phones the dates and granularity get their own full-width row (the width left beside granularity), unless the bar is stuck (then it stays one row). */}
+      <div className={`flex h-9 items-stretch justify-between rounded-lg border border-zinc-200 bg-surface shadow-sm ${compact ? '' : 'max-sm:order-last max-sm:flex-[1_0_calc(100%-7rem)]'}`}>
         <button className={`rounded-l-lg px-2.5 text-base text-zinc-500 hover:bg-zinc-50 transition-colors ${secondary}`} onClick={() => shift(-1)} aria-label="Previous period">
           ‹
         </button>
         <Dropdown
           align={compact ? 'right' : 'left'}
+          className="max-sm:flex-1"
           button={
-            <button className={`flex h-full items-center gap-1.5 border-x border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors ${compact ? 'max-sm:rounded-lg max-sm:border-x-0' : ''}`}>
+            <button className={`flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-x max-sm:w-full border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors ${compact ? 'max-sm:rounded-lg max-sm:border-x-0' : ''}`}>
               {label} <Chevron />
             </button>
           }
@@ -222,7 +224,7 @@ export function Toolbar({
         </button>
       </div>
 
-      <div className={`flex ${secondary}`}>
+      <div className={`flex max-sm:order-last ${secondary}`}>
       <Dropdown
         align="right"
         button={
@@ -254,7 +256,8 @@ export function Toolbar({
 
       <RefreshButton className={`btn h-9 w-9 px-0 text-zinc-600 ${secondary}`} onClick={onRefresh} loading={loading} />
 
-      <ThemeToggle className={`btn h-9 w-9 px-0 text-zinc-600 ${secondary}`} />
+      {/* On phones the owner's theme choice is on the account page; a public link has no account page. */}
+      <ThemeToggle className={`btn h-9 w-9 px-0 text-zinc-600 ${sites ? 'max-sm:hidden' : secondary}`} />
     </div>
   );
 }
