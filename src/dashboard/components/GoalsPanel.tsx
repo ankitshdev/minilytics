@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RowsSkeleton } from './Skeleton';
 import { Glyph } from './Glyph';
 import { usePref } from '../lib/prefs';
@@ -407,24 +407,57 @@ function Journey({ search }: { search: string }) {
   );
 }
 
+const USER_SORTS = { source: 'Source', sessions: 'Visits', pageviews: 'Pages', duration: 'Time', spent: 'Spent', last_seen: 'Last seen' };
+type UserSort = { col: keyof typeof USER_SORTS; dir: 'asc' | 'desc' };
+
+function SortTh({ col, sort, onSort, className, children }: { col: UserSort['col']; sort: UserSort; onSort: (col: UserSort['col']) => void; className: string; children: ReactNode }) {
+  const active = sort.col === col;
+  return (
+    <th className={`pb-3 font-medium ${className}`} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+      <button className={`whitespace-nowrap transition-colors hover:text-ink ${active ? 'font-semibold text-ink' : ''}`} onClick={() => onSort(col)} title={`Sort by ${USER_SORTS[col].toLowerCase()}`}>
+        {children}
+        {active && (sort.dir === 'asc' ? ' ↑' : ' ↓')}
+      </button>
+    </th>
+  );
+}
+
 function Users({ search }: { search: string }) {
   const { site, q, reloadKey, money, openVisitor } = useDash();
   const [all, setAll] = useState(false);
-  const { data } = useApi<any[]>(`/api/sites/${site.id}/visitors?${qs(q)}`, reloadKey);
+  const [sort, setSort] = usePref<UserSort>('ml_sort_users', { col: 'last_seen', dir: 'desc' });
+  // The same column again turns the order round; a new one starts with the biggest (or A for names).
+  const onSort = (col: UserSort['col']) =>
+    setSort((s) => ({ col, dir: s.col === col ? (s.dir === 'asc' ? 'desc' : 'asc') : col === 'source' ? 'asc' : 'desc' }));
+  const sortProps = { sort, onSort };
+  const { data, stale } = useApi<any[]>(`/api/sites/${site.id}/visitors?${qs(q, { sort: sort.col, dir: sort.dir })}`, reloadKey);
   if (!data) return <RowsSkeleton rows={5} />;
   if (!data.length) return <div className="p-8 text-center text-sm text-stone-500">No visitors in this period.</div>;
   return (
-    <div className="overflow-x-auto">
+    <div className={`overflow-x-auto transition-opacity duration-150 ${stale ? 'opacity-50' : ''}`}>
+      {/* Phones hide most columns, so they get the choice as a menu. */}
+      <div className="mb-3 flex items-center gap-2 sm:hidden">
+        <select className="input w-auto" aria-label="Sort users by" value={sort.col} onChange={(e) => onSort(e.target.value as UserSort['col'])}>
+          {Object.entries(USER_SORTS).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <button className="btn" onClick={() => onSort(sort.col)} aria-label={sort.dir === 'asc' ? 'Lowest first, tap to reverse' : 'Highest first, tap to reverse'}>
+          {sort.dir === 'asc' ? '↑' : '↓'}
+        </button>
+      </div>
       <table className="w-full sm:min-w-[760px] text-[0.9375rem]">
         <thead>
           <tr className="text-left text-sm text-stone-500">
             <th className="px-3 pb-3 font-medium max-sm:pl-0">Visitor</th>
-            <th className="pb-3 font-medium max-sm:hidden">Source</th>
-            <th className="pb-3 text-right font-medium max-sm:hidden">Visits</th>
-            <th className="pb-3 text-right font-medium max-sm:hidden">Pages</th>
-            <th className="pb-3 text-right font-medium max-sm:whitespace-nowrap">Time<span className="sm:hidden"> spent</span></th>
-            <th className="pb-3 text-right font-medium max-sm:hidden">Spent</th>
-            <th className="px-3 pb-3 text-right font-medium max-sm:hidden">Last seen</th>
+            <SortTh col="source" {...sortProps} className="max-sm:hidden">Source</SortTh>
+            <SortTh col="sessions" {...sortProps} className="text-right max-sm:hidden">Visits</SortTh>
+            <SortTh col="pageviews" {...sortProps} className="text-right max-sm:hidden">Pages</SortTh>
+            <SortTh col="duration" {...sortProps} className="text-right">Time<span className="sm:hidden"> spent</span></SortTh>
+            <SortTh col="spent" {...sortProps} className="text-right max-sm:hidden">Spent</SortTh>
+            <SortTh col="last_seen" {...sortProps} className="px-3 text-right max-sm:hidden">Last seen</SortTh>
           </tr>
         </thead>
         <tbody>
@@ -440,7 +473,7 @@ function Users({ search }: { search: string }) {
                     email={r.email}
                     country={r.country}
                     city={r.city}
-                    phoneLine={`${r.source} · ${r.pageviews} page${r.pageviews === 1 ? '' : 's'} · ${fmtAgo(Date.now() - r.last_seen)} ago`}
+                    phoneLine={`${r.source} · ${r.sessions > 1 ? `${r.sessions} visits · ` : ''}${r.pageviews} page${r.pageviews === 1 ? '' : 's'} · ${fmtAgo(Date.now() - r.last_seen)} ago`}
                     device={r.device}
                     os={r.os}
                     browser={r.browser}

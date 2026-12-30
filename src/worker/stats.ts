@@ -439,7 +439,19 @@ export async function customers(ctx: Ctx) {
 }
 
 /** Recent visitors in the period (the "Users" tab). */
-export async function visitors(ctx: Ctx) {
+const VISITOR_SORTS: Record<string, string> = {
+  last_seen: 'last_seen',
+  sessions: 'sessions',
+  pageviews: 'pageviews',
+  duration: 'duration',
+  source: 's.source COLLATE NOCASE',
+  spent: '(SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.site_id = s.site_id AND p.visitor_id = s.visitor_id)',
+};
+
+/** The top 200 visitors by one column, picked in SQL so the order covers everyone in the period. */
+export async function visitors(ctx: Ctx, sort = 'last_seen', dir = 'desc') {
+  const col = Object.hasOwn(VISITOR_SORTS, sort) ? sort : 'last_seen';
+  const way = dir === 'asc' ? 'ASC' : 'DESC';
   const w = sessionsWhere(ctx);
   const res = await ctx.db
     .prepare(
@@ -448,9 +460,9 @@ export async function visitors(ctx: Ctx) {
        FROM (
          SELECT s.site_id, s.visitor_id, MAX(s.last_seen_at) AS last_seen, COUNT(*) AS sessions, SUM(s.pageviews) AS pageviews,
                 SUM(s.duration) AS duration, s.source, s.referrer_domain, s.country, s.city, s.device, s.os, s.browser
-         FROM sessions s WHERE ${w.sql} GROUP BY s.visitor_id ORDER BY last_seen DESC LIMIT 200
+         FROM sessions s WHERE ${w.sql} GROUP BY s.visitor_id ORDER BY ${VISITOR_SORTS[col]} ${way}, last_seen DESC LIMIT 200
        ) t LEFT JOIN visitors v ON v.site_id = t.site_id AND v.id = t.visitor_id
-       ORDER BY t.last_seen DESC`,
+       ORDER BY ${col === 'source' ? 't.source COLLATE NOCASE' : col} ${way}, t.last_seen DESC`,
     )
     .bind(...w.params)
     .all();
