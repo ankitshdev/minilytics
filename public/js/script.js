@@ -160,7 +160,13 @@
   if (hist && hist.pushState) {
     ['pushState', 'replaceState'].forEach(function (fn) {
       var orig = hist[fn];
-      hist[fn] = function () { var r = orig.apply(this, arguments); setTimeout(pageview, 0); return r; };
+      hist[fn] = function () {
+        var path = loc.pathname, counted = path + loc.search === lastPage, r = orig.apply(this, arguments);
+        // Replacing only the query of a page already counted (filters, removed tags) is not a new view.
+        if (fn === 'replaceState' && counted && loc.pathname === path) lastPage = path + loc.search;
+        else setTimeout(pageview, 0);
+        return r;
+      };
     });
     w.addEventListener('popstate', pageview);
   }

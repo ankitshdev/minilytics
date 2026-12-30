@@ -21,6 +21,11 @@ function browser() {
     navigator: { sendBeacon: (_: string, blob: { text: string }) => (sent.push({ via: 'beacon', body: JSON.parse(blob.text) }), true) },
     screen: { width: 390 }, addEventListener: on,
   };
+  const go = (_: unknown, __: string, url: string) => {
+    const u = new URL(url, window.location.href);
+    Object.assign(window.location, { href: u.href, pathname: u.pathname, search: u.search });
+  };
+  window.history = { pushState: go, replaceState: go };
   const fetch = (_: string, init: { body: string }) => {
     sent.push({ via: 'fetch', body: JSON.parse(init.body) });
     return new Promise((resolve) => (answer = resolve));
@@ -30,6 +35,9 @@ function browser() {
   new Function('window', 'document', 'screen', 'fetch', 'Blob', 'localStorage', source)(window, document, window.screen, fetch, Blob, localStorage);
   return {
     goal: (name: string, props?: object) => window.minilytics('goal', name, props),
+    push: (url: string) => window.history.pushState(null, '', url),
+    replace: (url: string) => window.history.replaceState(null, '', url),
+    views: () => sent.filter((s) => s.body.t === 'pageview').map((s) => new URL(s.body.u).pathname + new URL(s.body.u).search),
     goals: () => sent.filter((s) => s.body.t === 'goal'),
     answerPageview: async () => {
       answer({ status: 202, json: async () => ({ vid: 'v1', sid: 's1' }) });
@@ -78,5 +86,27 @@ describe('cookieless tracker: goals wait for the ids of their pageview', () => {
     b.goal('pick', props);
     await b.answerPageview();
     expect(b.goals().map((g) => g.body.p)).toEqual([{ plan: 'a' }, { plan: 'b' }]);
+  });
+});
+
+describe('pageviews in single-page apps', () => {
+  it('does not count a page that only replaces its own query', async () => {
+    const b = browser();
+    b.replace('/?from=IN');
+    b.replace('/');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(b.views()).toEqual(['/']);
+  });
+
+  it('counts a new page once, even when it tidies its query right away', async () => {
+    const b = browser();
+    b.push('/jobs?utm_source=x');
+    b.replace('/jobs');
+    await vi.advanceTimersByTimeAsync(10);
+    b.replace('/login');
+    await vi.advanceTimersByTimeAsync(10);
+    b.push('/login?step=2');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(b.views()).toEqual(['/', '/jobs', '/login', '/login?step=2']);
   });
 });
