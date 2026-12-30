@@ -73,10 +73,10 @@ function savePref(key: string, value: string) {
   } catch {}
 }
 
-function top(items: (string | null)[], n = 3): [string, number][] {
+function top(items: (string | null)[]): [string, number][] {
   const counts = new Map<string, number>();
   for (const i of items) if (i) counts.set(i, (counts.get(i) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 }
 
 function markerElement(v: LiveVisitor, onClick: () => void): HTMLElement {
@@ -272,6 +272,14 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
     setHighlight(item.visitor_id);
   };
 
+  /** Flies to the middle of a country's visitors. */
+  const showCountry = (country: string) => {
+    const at = visitors.filter((v) => v.country === country && v.lat !== null && v.lon !== null);
+    if (!at.length) return;
+    const avg = (key: 'lat' | 'lon') => at.reduce((sum, v) => sum + v[key]!, 0) / at.length;
+    focus({ visitor_id: null, lat: avg('lat'), lon: avg('lon') });
+  };
+
   // ---- keyboard: Esc closes
   useEffect(() => {
     const on = (e: KeyboardEvent) => e.key === 'Escape' && !document.fullscreenElement && onClose();
@@ -346,7 +354,7 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
         {visitors.length > 0 && (
           <div className={`mt-3 space-y-1.5 text-xs ${full ? 'max-sm:hidden' : ''}`}>
             <Chips label="Referrers" muted={muted} items={summary.referrers.map(([k, n]) => [<SourceIcon key="i" source={k} size={14} />, k, n])} />
-            <Chips label="Countries" muted={muted} items={summary.countries.map(([k, n]) => [<Flag key="i" cc={k} size={14} />, countryName(k), n])} />
+            <Chips label="Countries" muted={muted} items={summary.countries.map(([k, n]) => [<Flag key="i" cc={k} size={14} />, countryName(k), n])} onPick={(i) => showCountry(summary.countries[i][0])} />
             <Chips label="Devices" muted={muted} items={summary.devices.map(([k, n]) => [<DeviceIcon key="i" name={k} size={14} />, k, n])} />
           </div>
         )}
@@ -407,19 +415,48 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Chips({ label, items, muted }: { label: string; items: [React.ReactNode, string, number][]; muted: string }) {
+/** The top 3, and the rest behind "+N more". */
+function Chips({
+  label,
+  items,
+  muted,
+  onPick,
+}: {
+  label: string;
+  items: [React.ReactNode, string, number][];
+  muted: string;
+  onPick?: (index: number) => void;
+}) {
+  const [all, setAll] = useState(false);
   if (!items.length) return null;
+  const chip = 'flex items-center gap-1';
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-start gap-2">
       <span className={`w-16 shrink-0 ${muted}`}>{label}</span>
-      <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
-        {items.map(([icon, name, n]) => (
-          <span key={name} className="flex items-center gap-1">
-            {icon}
-            <span className="max-w-[110px] truncate">{name}</span>
-            <span className={muted}>({n})</span>
-          </span>
-        ))}
+      <div className="flex max-h-40 min-w-0 flex-wrap gap-x-3 gap-y-1 overflow-y-auto">
+        {(all ? items : items.slice(0, 3)).map(([icon, name, n], i) => {
+          const body = (
+            <>
+              {icon}
+              <span className="max-w-[110px] truncate">{name}</span>
+              <span className={muted}>({n})</span>
+            </>
+          );
+          return onPick ? (
+            <button key={name} className={`${chip} hover:underline`} title={`Show ${name} on the map`} onClick={() => onPick(i)}>
+              {body}
+            </button>
+          ) : (
+            <span key={name} className={chip}>
+              {body}
+            </span>
+          );
+        })}
+        {items.length > 3 && (
+          <button className={`underline ${muted}`} aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Show less' : `+${items.length - 3} more`}
+          </button>
+        )}
       </div>
     </div>
   );
