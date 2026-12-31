@@ -198,6 +198,7 @@ const sharedOv = await anon(`/api/share/${token}/overview?period=today`);
 assert(sharedOv.status === 200 && sharedOv.body.current.revenue > 0, 'shared overview works without login');
 assert(sharedOv.body.series.every((p) => p.customers.every((x) => x.name === null && x.visitor === null)), 'shared chart hides customer names');
 assert((await anon(`/api/share/${token}/breakdown?period=today&dim=source`)).status === 200, 'shared breakdown works');
+assert(rt.visitors.every((v) => v.earlier >= 0), 'live view counts earlier visits');
 const sharedRt = (await anon(`/api/share/${token}/realtime`)).body;
 assert(sharedRt.visitors.length > 0 && sharedRt.visitors.every((v) => !v.name && !v.email) && sharedRt.feed.every((f) => !f.name), 'shared live map is anonymous');
 assert((await anon(`/api/share/${token}/customers?period=today`)).status === 404, 'shared link has no customer list');

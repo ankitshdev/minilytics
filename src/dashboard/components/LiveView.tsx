@@ -11,6 +11,8 @@ import { DeviceIcon, Favicon, Flag, SourceIcon } from './Icons';
 
 interface LiveVisitor {
   visitor_id: string;
+  /** Visits before this one. */
+  earlier: number;
   lat: number | null;
   lon: number | null;
   country: string | null;
@@ -85,7 +87,8 @@ function markerElement(v: LiveVisitor, onClick: () => void): HTMLElement {
   const wrap = document.createElement('div');
   const el = document.createElement('button');
   el.className = 'ml-live-bubble';
-  el.title = `${displayName(v.visitor_id, v.name, v.email)}${v.city ? ` · ${v.city}` : ''}`;
+  const back = v.earlier > 0 ? `Returning · visit ${v.earlier + 1}` : '';
+  el.title = [displayName(v.visitor_id, v.name, v.email), v.city, back].filter(Boolean).join(' · ');
   el.style.cssText = `width:44px;height:44px;border-radius:9999px;background:${p.color};border:3px solid ${v.spent > 0 ? '#e07b5f' : '#fff'};
     box-shadow:0 4px 14px rgba(0,0,0,.35);padding:0;overflow:hidden;cursor:pointer;
     transition:transform .2s;`;
@@ -99,6 +102,15 @@ function markerElement(v: LiveVisitor, onClick: () => void): HTMLElement {
     onClick();
   });
   wrap.appendChild(el);
+  if (back) {
+    // The border already marks paying customers, so returning visitors get their own corner badge.
+    const badge = document.createElement('span');
+    badge.textContent = '↻';
+    badge.setAttribute('aria-label', back);
+    badge.style.cssText = `position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:9999px;background:#4f46e5;
+      color:#fff;border:2px solid #fff;font:700 13px/16px system-ui;text-align:center;pointer-events:none;`;
+    wrap.appendChild(badge);
+  }
   return wrap;
 }
 
@@ -293,6 +305,7 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
       referrers: top(visitors.map((v) => v.source)),
       countries: top(visitors.map((v) => v.country)),
       devices: top(visitors.map((v) => v.device)),
+      returning: visitors.filter((v) => v.earlier > 0).length,
       unplaced: visitors.filter((v) => v.lat === null).length,
     }),
     [visitors],
@@ -351,6 +364,7 @@ export default function LiveView({ onClose }: { onClose: () => void }) {
           <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
           <b>{visitors.length}</b> visitor{visitors.length === 1 ? '' : 's'} on <span className="font-medium">{site.domain}</span>
         </div>
+        {summary.returning > 0 && <p className={`mt-1 text-xs ${muted}`}>↻ {summary.returning} returning</p>}
         {visitors.length > 0 && (
           <div className={`mt-3 space-y-1.5 text-xs ${full ? 'max-sm:hidden' : ''}`}>
             <Chips label="Referrers" muted={muted} items={summary.referrers.map(([k, n]) => [<SourceIcon key="i" source={k} size={14} />, k, n])} />

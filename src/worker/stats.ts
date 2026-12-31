@@ -547,6 +547,8 @@ export async function realtime(db: D1Database, site: Site, now = Date.now()) {
         `SELECT s.visitor_id, s.id AS session_id, s.lat, s.lon, s.country, s.region, s.city, s.device, s.browser, s.os,
                 s.source, s.referrer_domain, s.exit_page AS page, s.started_at, s.last_seen_at, s.pageviews,
                 v.name, v.email,
+                -- Visits before this one: more than 0 means a returning visitor.
+                (SELECT COUNT(*) FROM sessions p WHERE p.site_id = s.site_id AND p.visitor_id = s.visitor_id AND p.started_at < s.started_at) AS earlier,
                 (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.site_id = s.site_id AND p.visitor_id = s.visitor_id) AS spent
          FROM sessions s LEFT JOIN visitors v ON v.site_id = s.site_id AND v.id = s.visitor_id
          WHERE s.site_id = ? AND s.started_at > ? AND s.last_seen_at > ?
